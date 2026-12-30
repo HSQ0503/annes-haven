@@ -16,23 +16,17 @@ const stats = [
   {
     chip: "gold round",
     icon: "heart",
-    figure: "100%",
     color: "var(--color-gold-600)",
-    body: "of every donation goes straight to keeping the doors open.",
   },
   {
     chip: "round",
     icon: "hands",
-    figure: "$0",
     color: "var(--color-green-700)",
-    body: "paid in salaries, this is a labor of love, run entirely by volunteers.",
   },
   {
     chip: "blue round",
     icon: "users",
-    figure: "ALL",
     color: "var(--color-blue-700)",
-    body: "people welcome, Anne's is a safe space for everyone.",
   },
 ] as const;
 
@@ -47,23 +41,23 @@ export default async function SupportPage() {
       <section className="hero bg-sage">
         <div className="container-wide hero-grid">
           <div className="hero-copy">
-            <p className="kicker">Support Us</p>
+            <p className="kicker">{page.hero_kicker}</p>
             <h1>{page.hero_heading}</h1>
             <p className="lead">{page.hero_lead}</p>
             <div className="hero-actions" style={{ marginTop: 26 }}>
               <Button href="#donate" variant="gold" large>
-                <Icon name="heart" /> Donate Now
+                <Icon name="heart" /> {page.donate_button}
               </Button>
               <Button href="/contact" variant="outline" large>
-                Other Ways to Give
+                {page.other_button}
               </Button>
             </div>
           </div>
           <div className="hero-media">
             <div className="frame bordered">
               <Photo
-                src="/images/volunteer/image1.jpg"
-                alt="A framed collage of vintage family photographs at Anne's Haven"
+                src={page.hero_image}
+                alt={page.hero_alt}
                 ratio="4/5"
                 sizes="(max-width: 1000px) 100vw, 560px"
               />
@@ -76,20 +70,20 @@ export default async function SupportPage() {
       <section className="section">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">Why Give</p>
+            <p className="eyebrow center">{page.why_label}</p>
             <h2>{page.why_title}</h2>
             <p className="measure-center">{page.why_body}</p>
           </div>
           <div className="grid grid-3">
-            {stats.map((s) => (
-              <div className="card card-pad center" key={s.figure}>
-                <span className={`chip ${s.chip}`} style={{ marginInline: "auto" }}>
-                  <Icon name={s.icon} />
+            {stats.map((stat, i) => (
+              <div className="card card-pad center" key={stat.icon}>
+                <span className={`chip ${stat.chip}`} style={{ marginInline: "auto" }}>
+                  <Icon name={stat.icon} />
                 </span>
-                <h3 style={{ fontSize: "2.4rem", color: s.color, margin: ".2em 0 0" }}>
-                  {s.figure}
+                <h3 style={{ fontSize: "2.4rem", color: stat.color, margin: ".2em 0 0" }}>
+                  {page[`stat_${i + 1}_figure`]}
                 </h3>
-                <p style={{ color: "var(--color-muted)", margin: 0 }}>{s.body}</p>
+                <p style={{ color: "var(--color-muted)", margin: 0 }}>{page[`stat_${i + 1}_body`]}</p>
               </div>
             ))}
           </div>
@@ -100,12 +94,11 @@ export default async function SupportPage() {
       <section className="section bg-green" id="donate">
         <div className="container center" style={{ maxWidth: 760 }}>
           <p className="eyebrow center" style={{ color: "var(--color-gold)" }}>
-            Make a Gift
+            {page.donation_label}
           </p>
-          <h2 style={{ color: "#fff" }}>We can only survive with your help</h2>
+          <h2 style={{ color: "#fff" }}>{page.donation_heading}</h2>
           <p style={{ color: "#cdddd3", fontSize: "1.15rem" }}>
-            Any size donation shows us you understand the value of Anne&apos;s
-            Haven. We survive for you, and for your children.
+            {page.donation_text}
           </p>
           <div
             style={{
@@ -116,18 +109,17 @@ export default async function SupportPage() {
               margin: "28px 0 22px",
             }}
           >
-            {["$25", "$50", "$100", "$250", "Any amount"].map((amt) => (
-              <a className="btn btn-ghost" href={s.donate_url} target="_blank" rel="noopener noreferrer" key={amt}>
+            {page.donation_options.split(/\r?\n/).map((a) => a.trim()).filter(Boolean).map((amt, i) => (
+              <a className="btn btn-ghost" href={s.donate_url} target="_blank" rel="noopener noreferrer" key={i}>
                 {amt}
               </a>
             ))}
           </div>
           <Button href={s.donate_url} variant="gold" large>
-            <Icon name="gift" /> Donate via Zeffy
+            <Icon name="gift" /> {page.online_button}
           </Button>
           <p style={{ color: "#a9c3b6", fontSize: ".88rem", marginTop: 14 }}>
-            A receipt will be automatically generated. Anne&apos;s Haven is a
-            registered 501(c)(3) nonprofit.
+            {page.receipt_note}
           </p>
         </div>
       </section>
@@ -138,10 +130,10 @@ export default async function SupportPage() {
         deco="gift"
       >
         <Button href="/get-involved" variant="gold" large>
-          Volunteer
+          {page.cta_volunteer}
         </Button>
         <Button href="/funders" variant="ghost" large>
-          Our Funders
+          {page.cta_funders}
         </Button>
       </CtaBand>
     </>

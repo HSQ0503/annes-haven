@@ -10,7 +10,7 @@ type Card = {
 };
 
 const PAGES: Card[] = [
-  { href: "/admin/pages", icon: "book", chip: "", title: "Page Text", desc: "Change the words on your public pages." },
+  { href: "/admin/pages", icon: "book", chip: "", title: "Page Text", desc: "Edit page content, photos, menus and footer." },
   { href: "/admin/programs", icon: "sprout", chip: "", title: "Programs", desc: "Update what's running now." },
   { href: "/admin/team", icon: "users", chip: "", title: "About & Team", desc: "Add or update people and bios." },
   { href: "/admin/workshops", icon: "gradCap", chip: "", title: "Workshops", desc: "Post your current workshop flyers." },

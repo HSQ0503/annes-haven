@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
 
-export function Brand({ onClick }: { onClick?: () => void }) {
+export function Brand({ onClick, logo = site.logo, tagline = site.tagline }: { onClick?: () => void; logo?: string; tagline?: string }) {
   return (
     <Link
       href="/"
@@ -11,7 +11,7 @@ export function Brand({ onClick }: { onClick?: () => void }) {
       onClick={onClick}
     >
       <Image
-        src={site.logo}
+        src={logo}
         alt="Anne's Haven logo"
         width={58}
         height={58}
@@ -22,7 +22,7 @@ export function Brand({ onClick }: { onClick?: () => void }) {
           {site.name}
           <span className="c3">501(c)(3)</span>
         </span>
-        <span className="bs">{site.tagline}</span>
+        <span className="bs">{tagline}</span>
       </span>
     </Link>
   );

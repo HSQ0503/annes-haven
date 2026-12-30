@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { CtaBand } from "@/components/cta-band";
 import { Icon } from "@/components/icon";
 import { getFunders } from "@/lib/content/db";
+import { getPage } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Our Funders",
@@ -69,7 +70,7 @@ const fallbackByName = new Map(
 );
 
 export default async function FundersPage() {
-  const all = await getFunders();
+  const [all, page] = await Promise.all([getFunders(), getPage("funders")]);
   const current = all.filter((f) => f.status === "current");
   const previous = all.filter((f) => f.status === "previous");
   const currentFunders: DisplayFunder[] = current.length
@@ -98,15 +99,10 @@ export default async function FundersPage() {
       <section className="page-hero bg-sage">
         <div className="container">
           <p className="crumbs">
-            <Link href="/">Home</Link> &nbsp;/&nbsp; About Us &nbsp;/&nbsp; Our
-            Funders
+            <Link href="/">{page.home_label}</Link> &nbsp;/&nbsp; {page.about_label} &nbsp;/&nbsp; {page.crumb_label}
           </p>
-          <h1>Our funders</h1>
-          <p className="lead">
-            We sincerely thank our funders for supporting women, and for helping
-            Anne&apos;s Haven grow as a peace center, incubator, oasis, and a
-            learning hub for the city of Chicago.
-          </p>
+          <h1>{page.hero_heading}</h1>
+          <p className="lead">{page.hero_lead}</p>
         </div>
       </section>
 
@@ -114,8 +110,8 @@ export default async function FundersPage() {
       <section className="section">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center gold">With Deep Gratitude</p>
-            <h2>Current funders</h2>
+            <p className="eyebrow center gold">{page.current_label}</p>
+            <h2>{page.current_heading}</h2>
           </div>
           <div className="grid grid-3" style={{ maxWidth: 840, marginInline: "auto" }}>
             {currentFunders.map((f) => {
@@ -162,12 +158,9 @@ export default async function FundersPage() {
       <section className="section bg-cream">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">Thank You</p>
-            <h2>Previous funders</h2>
-            <p className="measure-center">
-              Their generosity helped lay the foundation for everything
-              Anne&apos;s Haven is today.
-            </p>
+            <p className="eyebrow center">{page.previous_label}</p>
+            <h2>{page.previous_heading}</h2>
+            <p className="measure-center">{page.previous_body}</p>
           </div>
           <div className="marquee funder-marquee">
             <div className="marquee-track">
@@ -216,15 +209,15 @@ export default async function FundersPage() {
       </section>
 
       <CtaBand
-        title="Help fund the future of Anne's"
-        text="Foundation, business, or individual, every gift keeps the doors open."
+        title={page.cta_title}
+        text={page.cta_text}
         deco="sprout"
       >
         <Button href="/support" variant="gold" large>
-          <Icon name="heart" /> Support Us
+          <Icon name="heart" /> {page.cta_support}
         </Button>
         <Button href="/contact" variant="ghost" large>
-          Partner With Us
+          {page.cta_partner}
         </Button>
       </CtaBand>
     </div>

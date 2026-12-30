@@ -9,7 +9,7 @@ export default async function EditPage({
 }) {
   const { slug } = await params;
   const config = PAGE_CONFIGS[slug];
-  if (!config) notFound();
+  if (!Object.hasOwn(PAGE_CONFIGS, slug)) notFound();
   const initial = await getPage(slug as PageSlug);
   return <PageForm config={config} initial={initial} />;
 }

@@ -7,7 +7,7 @@ import { Brand } from "@/components/brand";
 import { Icon } from "@/components/icon";
 import { nav, activeKeyForPath } from "@/lib/site";
 
-export function HeaderNav({ donateUrl }: { donateUrl: string }) {
+export function HeaderNav({ donateUrl, copy }: { donateUrl: string; copy: Record<string, string> }) {
   const pathname = usePathname();
   const activeKey = activeKeyForPath(pathname);
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -29,7 +29,7 @@ export function HeaderNav({ donateUrl }: { donateUrl: string }) {
       <header className="site-header">
         <div className="plank-rail wood" aria-hidden="true" />
         <nav className="nav" aria-label="Primary">
-          <Brand onClick={closeMenus} />
+          <Brand logo={copy.logo} tagline={copy.tagline} onClick={closeMenus} />
 
           <ul className="nav-links">
             {nav.map((item) => {
@@ -53,23 +53,18 @@ export function HeaderNav({ donateUrl }: { donateUrl: string }) {
                         setOpenKey((k) => (k === item.key ? null : item.key))
                       }
                     >
-                      {item.label}
+                      {copy["nav_" + item.key]}
                       <Icon name="caret" className="caret" />
                     </button>
                     <ul className="dropdown">
                       {item.children.map((c) => (
                         <li key={c.href}>
-                          {c.disabled ? (
-                            <span className="nav-disabled" aria-disabled="true">
-                              {c.label}
-                              {c.desc && <small>{c.desc}</small>}
-                            </span>
-                          ) : (
-                            <Link href={c.href} onClick={closeMenus}>
-                              {c.label}
-                              {c.desc && <small>{c.desc}</small>}
-                            </Link>
-                          )}
+                          <Link href={c.href} onClick={closeMenus}>
+                            {copy[item.key + c.href]}
+                            {copy[item.key + c.href + "_desc"] && (
+                              <small>{copy[item.key + c.href + "_desc"]}</small>
+                            )}
+                          </Link>
                         </li>
                       ))}
                     </ul>
@@ -83,7 +78,7 @@ export function HeaderNav({ donateUrl }: { donateUrl: string }) {
                     href={item.href ?? "/"}
                     onClick={closeMenus}
                   >
-                    {item.label}
+                    {copy["nav_" + item.key]}
                   </Link>
                 </li>
               );
@@ -93,7 +88,7 @@ export function HeaderNav({ donateUrl }: { donateUrl: string }) {
           <div className="nav-cta">
             <a className="btn btn-gold donate-m" href={donateUrl}>
               <Icon name="heart" />
-              Donate
+              {copy.donate}
             </a>
             <button
               type="button"
@@ -113,26 +108,15 @@ export function HeaderNav({ donateUrl }: { donateUrl: string }) {
           item.children ? (
             <details key={item.key}>
               <summary>
-                {item.label}
+                {copy["nav_" + item.key]}
                 <Icon name="caret" className="caret" />
               </summary>
               <div className="sub">
-                {item.children.map((c) =>
-                  c.disabled ? (
-                    <span
-                      key={c.href}
-                      className="nav-disabled"
-                      aria-disabled="true"
-                    >
-                      {c.label}
-                      {c.desc && <small> · {c.desc}</small>}
-                    </span>
-                  ) : (
-                    <Link key={c.href} href={c.href} onClick={closeMenus}>
-                      {c.label}
-                    </Link>
-                  ),
-                )}
+                {item.children.map((c) => (
+                  <Link key={c.href} href={c.href} onClick={closeMenus}>
+                    {copy[item.key + c.href]}
+                  </Link>
+                ))}
               </div>
             </details>
           ) : (
@@ -142,21 +126,21 @@ export function HeaderNav({ donateUrl }: { donateUrl: string }) {
               href={item.href ?? "/"}
               onClick={closeMenus}
             >
-              {item.label}
+              {copy["nav_" + item.key]}
             </Link>
           ),
         )}
         <div className="mcta">
           <a className="btn btn-gold" href={donateUrl} onClick={closeMenus}>
             <Icon name="heart" />
-            Donate to Anne&apos;s
+            {copy.mobile_donate}
           </a>
           <Link
             className="btn btn-outline"
             href="/get-involved"
             onClick={closeMenus}
           >
-            Volunteer With Us
+            {copy.mobile_volunteer}
           </Link>
         </div>
       </div>

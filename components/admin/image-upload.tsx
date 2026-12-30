@@ -8,10 +8,14 @@ export function ImageUpload({
   name,
   folder,
   defaultUrl = "",
+  label,
+  onBusy,
 }: {
   name: string;
   folder: string;
   defaultUrl?: string;
+  label?: string;
+  onBusy?: (busy: boolean) => void;
 }) {
   const [url, setUrl] = useState(defaultUrl);
   const [busy, setBusy] = useState(false);
@@ -22,17 +26,25 @@ export function ImageUpload({
     if (!file) return;
     setBusy(true);
     setErr("");
-    const fd = new FormData();
-    fd.set("file", file);
-    fd.set("folder", folder);
-    const res = await uploadImage(fd);
-    setBusy(false);
-    if (res.error) setErr(res.error);
-    else setUrl(res.url ?? "");
+    onBusy?.(true);
+    try {
+      const fd = new FormData();
+      fd.set("file", file);
+      fd.set("folder", folder);
+      const res = await uploadImage(fd);
+      if (res.error) setErr(res.error);
+      else if (res.url) setUrl(res.url);
+    } catch {
+      setErr("Upload failed. Try an image under 3.8 MB.");
+    } finally {
+      setBusy(false);
+      onBusy?.(false);
+    }
   }
 
   return (
     <div className="field">
+      {label && <label htmlFor={name}>{label}</label>}
       <input type="hidden" name={name} value={url} />
       {url && (
         <Image
@@ -48,9 +60,9 @@ export function ImageUpload({
           }}
         />
       )}
-      <input type="file" accept="image/*" onChange={onChange} disabled={busy} />
+      <input id={label ? name : undefined} type="file" accept="image/*" onChange={onChange} disabled={busy} />
       {busy && <small>Uploading…</small>}
-      {err && <small style={{ color: "#b00020" }}>{err}</small>}
+      {err && <small role="alert" style={{ color: "#b00020" }}>{err}</small>}
     </div>
   );
 }

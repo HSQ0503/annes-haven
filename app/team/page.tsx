@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/button";
 import { CtaBand } from "@/components/cta-band";
 import { Photo } from "@/components/photo";
+import { getPage } from "@/lib/content/pages";
 import { getTeam } from "@/lib/content/db";
 import type { TeamMember } from "@/lib/content/types";
 
@@ -37,18 +38,16 @@ const ADVISORS_FALLBACK: TeamMember[] = [
   { id: "a4", name: "Leslie Jaeger", role: "(he/him)", category: "advisor", photo_url: "/images/team/leslie.jpeg", bio: "Served as Interim Pastor of Big Shoulders Church, a partner of Anne's Haven, in 2022–2023. Believes every situation can become a learning opportunity.", quote: "", sort_order: 3 },
 ];
 
-const committees = [
-  { title: "Marketing / Outreach", names: ["Carmen Torres", "Fredelyn Calla", "Madeleine Brenner", "Linda Bonesteel", "Jen O'Grady", "Jen Elliot"] },
-  { title: "Grant Writing", names: ["Denise Roman", "Jacopo De Marinis", "Janet Giangrasse"] },
-  { title: "Finance", names: ["George Borovik", "Janet Giangrasse", "Tram Le"] },
-  { title: "Strong Supporters", names: ["Cheryl Davis", "Denise Roman", "Mary Joyce"] },
-];
-
 const paragraphs = (text: string | null) =>
   (text ?? "").split(/\n\n+/).map((p) => p.trim()).filter(Boolean);
 
 export default async function TeamPage() {
-  const all = await getTeam();
+  const [page, all] = await Promise.all([getPage("team"), getTeam()]);
+  const committees = [1, 2, 3, 4].map((i) => ({
+    id: i,
+    title: page[`committee_${i}_title`],
+    names: page[`committee_${i}_names`].split(/\r?\n/).map((n) => n.trim()).filter(Boolean),
+  }));
   const pick = (cat: TeamMember["category"], fb: TeamMember[]) => {
     const rows = all.filter((m) => m.category === cat);
     return rows.length ? rows : fb;
@@ -63,13 +62,11 @@ export default async function TeamPage() {
       <section className="page-hero bg-sage">
         <div className="container">
           <p className="crumbs">
-            <Link href="/">Home</Link> &nbsp;/&nbsp; About Us &nbsp;/&nbsp; Meet
-            Our Team
+            <Link href="/">{page.home_label}</Link> &nbsp;/&nbsp; {page.about_label} &nbsp;/&nbsp; {page.crumb_label}
           </p>
-          <h1>Meet our team</h1>
+          <h1>{page.hero_heading}</h1>
           <p className="lead">
-            The founder, staff, board, and supporters who pour their hearts into
-            Anne&apos;s Haven.
+            {page.hero_lead}
           </p>
         </div>
       </section>
@@ -78,7 +75,7 @@ export default async function TeamPage() {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <p className="eyebrow">Founder</p>
+            <p className="eyebrow">{page.founder_label}</p>
             <h2>{founder.name}</h2>
           </div>
           <div className="founder">
@@ -109,8 +106,8 @@ export default async function TeamPage() {
       <section className="section bg-sage">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">Leadership</p>
-            <h2>Directors</h2>
+            <p className="eyebrow center">{page.directors_label}</p>
+            <h2>{page.directors_title}</h2>
           </div>
           <div className="grid grid-2">
             {directors.map((d) => (
@@ -138,8 +135,8 @@ export default async function TeamPage() {
       <section className="section">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">Working Board</p>
-            <h2>Board members</h2>
+            <p className="eyebrow center">{page.board_label}</p>
+            <h2>{page.board_title}</h2>
           </div>
           <div className="grid grid-3">
             {board.map((m) => (
@@ -162,8 +159,8 @@ export default async function TeamPage() {
       <section className="section bg-blue">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">Advisory Board</p>
-            <h2>Senior staff &amp; advisors</h2>
+            <p className="eyebrow center">{page.advisors_label}</p>
+            <h2>{page.advisors_title}</h2>
           </div>
           <div className="grid grid-4">
             {advisors.map((a) => (
@@ -189,24 +186,23 @@ export default async function TeamPage() {
         </div>
       </section>
 
-      {/* Committees (static) */}
+      {/* Committees */}
       <section className="section">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center gold">With Gratitude</p>
-            <h2>Committee members &amp; strong supporters</h2>
+            <p className="eyebrow center gold">{page.committees_label}</p>
+            <h2>{page.committees_title}</h2>
             <p className="measure-center">
-              We recognize all our committee members and strong supporters for
-              their hard work in these domains.
+              {page.committees_intro}
             </p>
           </div>
           <div className="grid grid-4">
             {committees.map((c) => (
-              <div className="namelist" key={c.title}>
+              <div className="namelist" key={c.id}>
                 <h4>{c.title}</h4>
                 <ul>
-                  {c.names.map((n) => (
-                    <li key={n}>{n}</li>
+                  {c.names.map((n, i) => (
+                    <li key={i}>{n}</li>
                   ))}
                 </ul>
               </div>
@@ -216,16 +212,16 @@ export default async function TeamPage() {
       </section>
 
       <CtaBand
-        title="Want to join the team?"
-        text="We're always looking for women and allies who want to share their gifts."
+        title={page.cta_title}
+        text={page.cta_text}
         deco="users"
         sectionClassName="section-sm bg-cream"
       >
         <Button href="/get-involved" variant="gold" large>
-          Volunteer With Us
+          {page.cta_volunteer}
         </Button>
         <Button href="/contact" variant="ghost" large>
-          Contact Us
+          {page.cta_contact}
         </Button>
       </CtaBand>
     </>

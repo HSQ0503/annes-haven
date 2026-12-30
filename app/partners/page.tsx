@@ -6,6 +6,7 @@ import { CtaBand } from "@/components/cta-band";
 import { Icon } from "@/components/icon";
 import { getPartners } from "@/lib/content/db";
 import type { Partner } from "@/lib/content/types";
+import { getPage } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Our Partners",
@@ -32,7 +33,7 @@ const paragraphs = (text: string | null) =>
   (text ?? "").split(/\n\n+/).map((p) => p.trim()).filter(Boolean);
 
 export default async function PartnersPage() {
-  const rows = await getPartners();
+  const [rows, page] = await Promise.all([getPartners(), getPage("partners")]);
   const partners = rows.length ? rows : PARTNERS_FALLBACK;
 
   return (
@@ -40,15 +41,10 @@ export default async function PartnersPage() {
       <section className="page-hero bg-sage">
         <div className="container">
           <p className="crumbs">
-            <Link href="/">Home</Link> &nbsp;/&nbsp; About Us &nbsp;/&nbsp; Our
-            Partners
+            <Link href="/">{page.home_label}</Link> &nbsp;/&nbsp; {page.about_label} &nbsp;/&nbsp; {page.crumb_label}
           </p>
-          <h1>Our partners</h1>
-          <p className="lead">
-            A huge thank you to our partners for collaborating with and supporting
-            us. We&apos;re grateful to them for enhancing and inspiring
-            Anne&apos;s Haven&apos;s vision and values through their own work.
-          </p>
+          <h1>{page.hero_heading}</h1>
+          <p className="lead">{page.hero_lead}</p>
         </div>
       </section>
 
@@ -56,10 +52,10 @@ export default async function PartnersPage() {
         <div className="container" style={{ maxWidth: 980, display: "grid", gap: 28 }}>
           {partners.map((p) => {
             const links = [
-              { url: p.website_url, icon: "globe" as const, label: "Website" },
-              { url: p.newsletter_url, icon: "mail" as const, label: "Newsletter" },
-              { url: p.instagram_url, icon: "instagram" as const, label: "Instagram" },
-              { url: p.facebook_url, icon: "facebook" as const, label: "Facebook" },
+              { url: p.website_url, icon: "globe" as const, label: page.website_label },
+              { url: p.newsletter_url, icon: "mail" as const, label: page.newsletter_label },
+              { url: p.instagram_url, icon: "instagram" as const, label: page.instagram_label },
+              { url: p.facebook_url, icon: "facebook" as const, label: page.facebook_label },
             ].filter((l) => l.url && l.url.trim());
             return (
               <div className="partner" key={p.id}>
@@ -77,7 +73,7 @@ export default async function PartnersPage() {
                   )}
                 </div>
                 <div>
-                  <p className="eyebrow gold">Partner</p>
+                  <p className="eyebrow gold">{page.card_label}</p>
                   <h2 style={{ marginBottom: ".3em" }}>{p.name}</h2>
                   {paragraphs(p.blurb).map((para, i) => (
                     <p key={i}>{para}</p>
@@ -85,7 +81,7 @@ export default async function PartnersPage() {
                   {links.length > 0 && (
                     <div className="links">
                       {links.map((l) => (
-                        <Button key={l.label} href={l.url!} variant="outline">
+                        <Button key={l.icon} href={l.url!} variant="outline">
                           <Icon name={l.icon} /> {l.label}
                         </Button>
                       ))}
@@ -99,16 +95,16 @@ export default async function PartnersPage() {
       </section>
 
       <CtaBand
-        title="Want to partner with Anne's?"
-        text="If your work aligns with our vision for women and peace, we'd love to collaborate."
+        title={page.cta_title}
+        text={page.cta_text}
         deco="handshake"
         sectionClassName="section-sm bg-cream"
       >
         <Button href="/contact" variant="gold" large>
-          Become a Partner
+          {page.cta_partner}
         </Button>
         <Button href="/about" variant="ghost" large>
-          Our Mission
+          {page.cta_about}
         </Button>
       </CtaBand>
     </>

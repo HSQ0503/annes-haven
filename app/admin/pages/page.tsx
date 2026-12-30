@@ -10,7 +10,7 @@ export default function PagesIndex() {
         icon="book"
         kicker="Page text"
         title="Page Text"
-        subtitle="Pick a page to edit its headings and wording. Changes go live the moment you save."
+        subtitle="Choose a page to edit its text and photos. Use the separate lists for individual programs, people and videos."
       />
       <div className="admin-quick">
         {Object.values(PAGE_CONFIGS).map((c) => (
@@ -19,7 +19,7 @@ export default function PagesIndex() {
               <Icon name="book" />
             </span>
             <h3>{c.title}</h3>
-            <p>Headings and paragraphs.</p>
+            <p>{c.slug === "shared" ? "Logo, menu labels and footer." : "Edit " + c.title + " content."}</p>
           </Link>
         ))}
       </div>

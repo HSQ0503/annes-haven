@@ -8,6 +8,7 @@ import { ImagePlaceholder } from "@/components/image-placeholder";
 import { Photo } from "@/components/photo";
 import { getSettings, getVisibleCurrentPrograms } from "@/lib/content/db";
 import { gmailComposeUrl } from "@/lib/email-links";
+import { getPage } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Current Programs",
@@ -88,7 +89,8 @@ function renderUrl(part: string, i: number) {
 }
 
 export default async function WorkshopsPage() {
-  const [s, currentPrograms] = await Promise.all([
+  const [page, s, currentPrograms] = await Promise.all([
+    getPage("workshops"),
     getSettings(),
     getVisibleCurrentPrograms(),
   ]);
@@ -97,23 +99,20 @@ export default async function WorkshopsPage() {
       <section className="page-hero bg-sage">
         <div className="container">
           <p className="crumbs">
-            <Link href="/">Home</Link> &nbsp;/&nbsp; Our Programs &nbsp;/&nbsp;
-            Current Programs
+            <Link href="/">{page.home_label}</Link> &nbsp;/&nbsp; {page.programs_label} &nbsp;/&nbsp;{" "}
+            {page.hero_heading}
           </p>
-          <h1>Current Programs</h1>
-          <p className="lead">
-            See current workshops and classes at Anne&apos;s Haven, and find out
-            how you can attend or host your own.
-          </p>
+          <h1>{page.hero_heading}</h1>
+          <p className="lead">{page.hero_lead}</p>
           <div style={{ marginTop: 24 }}>
             <Button
               href={gmailComposeUrl(
                 s.email,
-                "Attend an Anne's Haven workshop",
+                page.attend_subject,
               )}
               large
             >
-              Email to Attend <Icon name="arrowRight" />
+              {page.attend_button} <Icon name="arrowRight" />
             </Button>
           </div>
         </div>
@@ -123,27 +122,26 @@ export default async function WorkshopsPage() {
       <section className="section" id="programs">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">Now Offering</p>
-            <h2>Current programs</h2>
+            <p className="eyebrow center">{page.current_label}</p>
+            <h2>{page.current_heading}</h2>
             <p className="measure-center">
-              Flip through the current offerings at Anne&apos;s Haven.
-              Interested in attending an event? Email{" "}
+              {page.current_intro}{" "}
               <a
                 className="textlink"
                 href={gmailComposeUrl(
                   s.email,
-                  "Attend an Anne's Haven workshop",
+                  page.attend_subject,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {s.email}
               </a>
-              . Want to join our entrepreneur program? Visit our{" "}
+              . {page.current_followup}{" "}
               <Link href="/women-entrepreneurs" className="textlink">
-                Women Entrepreneurs
+                {page.women_link}
               </Link>{" "}
-              page.
+              {page.current_end}
             </p>
           </div>
           <div className="grid grid-3">
@@ -249,23 +247,18 @@ export default async function WorkshopsPage() {
         <div className="container">
           <div className="split">
             <div>
-              <p className="eyebrow gold">Community Healing</p>
-              <h2>Start the healing together</h2>
-              <p>
-                The traumatic impact recent events have had on our city will be
-                with us for years. Start the healing by supporting our immigrant
-                friends, neighbors, and family, join our Interfaith Gathering on
-                the last Sunday of each month.
-              </p>
+              <p className="eyebrow gold">{page.healing_label}</p>
+              <h2>{page.healing_heading}</h2>
+              <p>{page.healing_body}</p>
               <Button href="/contact" className="mt-2">
-                Join the Gathering <Icon name="arrowRight" />
+                {page.healing_button} <Icon name="arrowRight" />
               </Button>
             </div>
             <div className="media">
               <div className="frame bordered">
                 <Photo
-                  src="/images/PeacePrograms/adult.jpeg"
-                  alt="Spiritual & Cultural Exchange — Anne's Haven interfaith gathering, last Sunday of each month"
+                  src={page.healing_image}
+                  alt={page.healing_image_alt}
                   ratio="4/5"
                   sizes="(max-width: 1000px) 100vw, 460px"
                 />
@@ -277,22 +270,22 @@ export default async function WorkshopsPage() {
 
       {/* Social band */}
       <CtaBand
-        title="Follow Anne's Haven"
-        text="Catch the latest workshops, events, and stories on our social channels."
+        title={page.cta_title}
+        text={page.cta_text}
         sectionClassName="section"
         bandStyle={{
           background:
             "linear-gradient(120deg, var(--color-blue-700), var(--color-green-800))",
         }}
       >
-        <a className="btn btn-ghost btn-lg" href="https://www.instagram.com/annes_haven/" target="_blank" rel="noopener noreferrer">
-          <Icon name="instagram" /> @annes_haven
+        <a className="btn btn-ghost btn-lg" href={s.instagram_url} target="_blank" rel="noopener noreferrer">
+          <Icon name="instagram" /> {page.instagram_label}
         </a>
-        <a className="btn btn-ghost btn-lg" href="https://www.facebook.com/anneshaefen/" target="_blank" rel="noopener noreferrer">
-          <Icon name="facebook" /> Facebook
+        <a className="btn btn-ghost btn-lg" href={s.facebook_url} target="_blank" rel="noopener noreferrer">
+          <Icon name="facebook" /> {page.facebook_label}
         </a>
         <Button href="/videos" variant="ghost" large>
-          <Icon name="youtube" /> YouTube
+          <Icon name="youtube" /> {page.youtube_label}
         </Button>
       </CtaBand>
     </>

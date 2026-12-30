@@ -1,6 +1,20 @@
+import { cache } from "react";
+import { coreFields } from "./core-fields";
+import { programFields } from "./program-fields";
+import { peaceFields } from "./peace-fields";
+import { sharedFields } from "./shared-fields";
 import { supabasePublic } from "@/utils/supabase/public";
 
-export type PageField = { name: string; label: string; textarea?: boolean };
+export type PageField = {
+  name: string;
+  label: string;
+  group?: string;
+  initial?: string;
+  textarea?: boolean;
+  image?: boolean;
+  allowBlank?: boolean;
+  hint?: string;
+};
 export type PageConfig = {
   slug: string;
   title: string;
@@ -10,7 +24,7 @@ export type PageConfig = {
 
 /** Editable text for each page. Defaults match the current copy, so any field
  *  Janet hasn't touched still shows the original wording. */
-export const PAGE_CONFIGS: Record<string, PageConfig> = {
+const originalPages: Record<string, PageConfig> = {
   home: {
     slug: "home",
     title: "Homepage",
@@ -99,7 +113,6 @@ export const PAGE_CONFIGS: Record<string, PageConfig> = {
     slug: "peace-education",
     title: "Peace Education",
     fields: [
-      { name: "hero_heading", label: "Hero heading" },
       { name: "hero_quote", label: "Hero quote", textarea: true },
       {
         name: "intro_text",
@@ -146,7 +159,6 @@ export const PAGE_CONFIGS: Record<string, PageConfig> = {
       { name: "cta_text", label: "Bottom call-to-action text", textarea: true },
     ],
     defaults: {
-      hero_heading: "Our peace education programs",
       hero_quote:
         "The potential for peace and opportunities to build peace are ever-present in our communities. We just have to learn to recognize them.",
       intro_text:
@@ -171,24 +183,6 @@ export const PAGE_CONFIGS: Record<string, PageConfig> = {
         "The concrete, learned skills (communication, conflict resolution, emotional regulation, etc.) that are necessary to effectively engage in peaceful practices in your everyday life, professional career, and community.",
       cta_title: "Bring peace education to your community",
       cta_text: "Partner with us, host a workshop, or join a program.",
-    },
-  },
-  "use-the-space": {
-    slug: "use-the-space",
-    title: "Use the Space",
-    fields: [
-      { name: "hero_heading", label: "Hero heading" },
-      { name: "hero_lead", label: "Hero paragraph", textarea: true },
-      { name: "cta_title", label: "Bottom call-to-action title" },
-      { name: "cta_text", label: "Bottom call-to-action text", textarea: true },
-    ],
-    defaults: {
-      hero_heading: "Use the space.",
-      hero_lead:
-        "We welcome teachers, activity leaders, motivators, and ALL those whose gifts align with our mission to share their passions at Anne's Haven.",
-      cta_title: "Ready to share your gift?",
-      cta_text:
-        "Tell us what you'd like to host, and we'll help you make it happen.",
     },
   },
   "get-involved": {
@@ -273,10 +267,50 @@ export const PAGE_CONFIGS: Record<string, PageConfig> = {
   },
 };
 
+const titles: Record<string, string> = {
+  shared: "Menu and footer", team: "Team", programs: "Health Hub",
+  workshops: "Current Programs", partners: "Partners", funders: "Funders",
+  videos: "Videos", "use-the-space": "Use the Space notice",
+};
+const extraFields: Record<string, PageField[]> = {
+  ...coreFields, ...programFields, shared: sharedFields, "peace-education": peaceFields,
+  // Keep the unpublished page's original CMS keys intact.
+  "use-the-space": [
+    { name: "notice_label", label: "Label", initial: "Anne's Community Peace Center" },
+    { name: "notice_title", label: "Heading", initial: "Event Space" },
+    { name: "notice_body", label: "Notice", textarea: true, initial: "Coming soon. Please check back later." },
+  ],
+};
+
+export const PAGE_CONFIGS: Record<string, PageConfig> = {};
+for (const [slug, additions] of Object.entries(extraFields)) {
+  const existing = originalPages[slug];
+  const defaults = { ...existing?.defaults };
+  const fields = [...(existing?.fields ?? []), ...additions];
+  for (const field of additions) {
+    if (Object.hasOwn(defaults, field.name) || field.initial === undefined) {
+      throw new Error("Duplicate or incomplete field: " + slug + "/" + field.name);
+    }
+    defaults[field.name] = field.initial;
+  }
+  PAGE_CONFIGS[slug] = { slug, title: existing?.title ?? titles[slug], fields, defaults };
+}
+
 export type PageSlug = keyof typeof PAGE_CONFIGS;
 
+// Only original artwork or uploads from this site's public media bucket.
+export function validPhoto(value: string, fallback: string) {
+  if (value === fallback) return true;
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base || !URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.origin === new URL(base).origin &&
+    url.pathname.startsWith("/storage/v1/object/public/media/") &&
+    !url.username && !url.password;
+}
+
 /** Returns the page's text, with saved overrides applied over the defaults. */
-export async function getPage(slug: PageSlug): Promise<Record<string, string>> {
+export const getPage = cache(async (slug: PageSlug): Promise<Record<string, string>> => {
   const config = PAGE_CONFIGS[slug];
   const merged = { ...config.defaults };
   const sb = supabasePublic();
@@ -289,7 +323,9 @@ export async function getPage(slug: PageSlug): Promise<Record<string, string>> {
   const saved = (data?.data ?? {}) as Record<string, unknown>;
   for (const f of config.fields) {
     const v = saved[f.name];
-    if (typeof v === "string" && v.trim()) merged[f.name] = v;
+    if (typeof v !== "string" || (!f.allowBlank && !v.trim())) continue;
+    if (f.image && !validPhoto(v, config.defaults[f.name])) continue;
+    merged[f.name] = v;
   }
 
   // Fix stale CMS hero_kicker for home page that ends with "Chicago IL" instead of "Chicago"
@@ -302,4 +338,4 @@ export async function getPage(slug: PageSlug): Promise<Record<string, string>> {
   }
 
   return merged;
-}
+});

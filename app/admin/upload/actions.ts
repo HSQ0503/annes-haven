@@ -9,7 +9,7 @@ export async function uploadImage(
   await requireAdmin();
   const file = formData.get("file") as File | null;
   if (!file || file.size === 0) return { error: "No file selected." };
-  if (file.size > 8_000_000) return { error: "Image must be under 8MB." };
+  if (file.size > 3_800_000) return { error: "Image must be under 3.8 MB." };
 
   const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase();
   const path = `${formData.get("folder") ?? "misc"}/${crypto.randomUUID()}.${ext}`;

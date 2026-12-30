@@ -50,6 +50,16 @@ const payoff: {
   },
 ];
 
+// Keep the editor plain text. Only email addresses and US phone numbers become links.
+function ContactText({ text }: { text: string }) {
+  const contact = /([\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4})/gi;
+  return text.split(contact).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const href = part.includes("@") ? 'mailto:' + part : 'tel:' + part.replace(/[^\d+]/g, "");
+    return <a key={i} href={href}>{part}</a>;
+  });
+}
+
 export default async function PeaceEducationPage() {
   const page = await getPage("peace-education");
   return (
@@ -60,7 +70,7 @@ export default async function PeaceEducationPage() {
             <Link href="/">Home</Link> &nbsp;/&nbsp; Our Programs &nbsp;/&nbsp;
             Peace Education
           </p>
-          <h1 className="peace-hero-title">Anne&apos;s Community Peace Center</h1>
+          <h1 className="peace-hero-title">{page.center_title}</h1>
           <p
             className="quote"
             style={{
@@ -73,7 +83,7 @@ export default async function PeaceEducationPage() {
             &ldquo;{page.hero_quote}&rdquo;
           </p>
           <p className="peace-hero-attribution">
-            &mdash; Jacopo DeMarinis, Director of Peace Ed at Anne&apos;s Haven
+            &mdash; {page.quote_credit}
           </p>
         </div>
       </section>
@@ -83,34 +93,34 @@ export default async function PeaceEducationPage() {
         <div className="container">
           <div className="peace-welcome-inner">
             <p className="peace-welcome-lead">
-              {"Welcome to Anne's (and your) Community Peace Center, serving all Chicagoland communities! Located at 5631 W. Irving Park Road (right next door to Anne's Haven) our Community Peace Center is part of Anne's Haven and provides space for our peace education programs."}
+              {page.welcome}
             </p>
 
-            <h2 className="peace-welcome-heading">Our Peace Education programs:</h2>
+            <h2 className="peace-welcome-heading">{page.program_heading}</h2>
 
             <p>
-              {"Here, you will find truly unique peace education programs led by Jacopo DeMarinis and/or other experienced practitioners and community members. Our programs focus on the \u201cPeace Payoff\u201d: helping individuals and communities understand the many personal, social, and economic benefits of peacebuilding, learn simple peaceful practices, and develop/nurture the concrete skills and qualities to be agents of peace."}
+              {page.program_overview}
             </p>
             <p>
-              {"Our programs, interconnected and building off each other, focus on:"}
+              {page.focus_intro}
             </p>
 
             <ol className="peace-welcome-list">
               <li>
-                <strong>Personal peace</strong>
-                {": Promoting skills and practices that foster self-esteem, mindfulness, and general inner peace. For example, Cheryl, Davis, an experienced yoga practitioner, is hosting weekly yoga classes at Anne's. Previous workshops have included tapping, sound bath, mind mapping, reiki, and other classes focused on promoting personal healing and peace."}
+                <strong>{page.area_1_title}:</strong>{" "}
+                {page.area_1_text}
               </li>
               <li>
-                <strong>Relationship-building and Building Communication Skills</strong>
-                {": Working with children, youth, adults, families, and entire communities to build communication and conflict de-escalation skills that are critical to professional success and societal peace. For example we recently held \u201cFamily Ties,\u201d a family communication program, and \u201cCreative Peacebuilders,\u201d a youth peace and arts program."}
+                <strong>{page.area_2_title}:</strong>{" "}
+                {page.area_2_text}
               </li>
               <li>
-                <strong>Social Cohesion, Community Empowerment and Social Equality:</strong>
-                {" Bringing people together across racial, ethnic, cultural, religious, and political differences to address public issues and build more united communities. For example, we are planning community vision board workshops to empower Portage Park, Belmont Cragin, and Austin residents and bring them together!"}
+                <strong>{page.area_3_title}:</strong>{" "}
+                {page.area_3_text}
               </li>
               <li>
-                <strong>Empowering Agents of Peace:</strong>
-                {" Helping children, teens, and adults integrate peacebuilding into their daily lives and careers. Our \u201cStrategic Entrepreneurship: the Peace Payoff in Business\u201d program will teach entrepreneurs how simple \u201cpeaceful practices\u201d can grow their business. Start date TBD."}
+                <strong>{page.area_4_title}:</strong>{" "}
+                {page.area_4_text}
               </li>
             </ol>
           </div>
@@ -122,17 +132,17 @@ export default async function PeaceEducationPage() {
         <div className="container">
           <div className="split">
             <div>
-              <h2>Rooted in a simple conviction</h2>
+              <h2>{page.intro_heading}</h2>
               <p>{page.intro_text}</p>
               <p style={{ fontWeight: 700, color: "var(--color-green-700)" }}>
-                Explore our framework below!
+                {page.intro_prompt}
               </p>
             </div>
             <div className="media">
               <div className="frame bordered">
                 <Photo
-                  src="/images/PeacePrograms/Mainimage.jpeg"
-                  alt="A vibrant community peace mural reading 'Imagine'"
+                  src={page.mural_image}
+                  alt={page.mural_alt}
                   ratio="1/1"
                   sizes="(max-width: 1000px) 100vw, 560px"
                 />
@@ -146,8 +156,8 @@ export default async function PeaceEducationPage() {
       <section className="section bg-blue">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">The Work</p>
-            <h2>Our Peace Payoff Framework</h2>
+            <p className="eyebrow center">{page.framework_kicker}</p>
+            <h2>{page.framework_heading}</h2>
           </div>
 
           <div className="payoff-diagram">
@@ -219,33 +229,31 @@ export default async function PeaceEducationPage() {
         </div>
       </section>
 
-      {/* Hosted Programs */}
       {/* About Jacopo */}
       <section className="section peace-about">
         <div className="container">
           <div className="peace-about-inner">
-            <h2 className="peace-about-heading">About Jacopo:</h2>
+            <h2 className="peace-about-heading">{page.bio_title}</h2>
             <div className="peace-about-photo">
               <Image
-                src="/images/PeacePrograms/jacopo-headshot.jpg"
-                alt="Jacopo DeMarinis"
+                src={page.portrait_image}
+                alt={page.portrait_alt}
                 width={210}
                 height={245}
                 sizes="210px"
               />
             </div>
             <p>
-              {"Jacopo DeMarinis, Director of Peace Education at Anne\u2019s Haven, manages the Peace Center. He received his Master\u2019s in Peace and Conflict Studies from Ulster University, Northern Ireland (with distinction). His research was featured on the BBC and he has advised the Northern Irish Department of Education on community peacebuilding. Apart from his peace education work at Anne\u2019s Haven, he is also a substitute teacher at Chicago Public Schools. He is fluent in Spanish."}
+              {page.bio}
             </p>
             <p className="peace-about-contact">
-              <em>
-                {"To learn more about our peace education programs or suggest a new program for your Community Peace Center, contact Jacopo at "}
-                <a href="tel:3125054453">(312)-505-4453</a>
-                {" or "}
-                <a href="mailto:annespeacecenter@gmail.com">annespeacecenter@gmail.com</a>
-                {". I am looking forward to connecting with you!"}
-              </em>
+              <em><ContactText text={page.program_contact} /></em>
             </p>
+            {page.event_contact && (
+              <p className="peace-about-contact" id="event-space">
+                <em><ContactText text={page.event_contact} /></em>
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -256,10 +264,10 @@ export default async function PeaceEducationPage() {
         deco="dove"
       >
         <Button href="/get-involved" variant="gold" large>
-          Get Involved
+          {page.cta_first}
         </Button>
         <Button href="/programs" variant="ghost" large>
-          All Programs
+          {page.cta_second}
         </Button>
       </CtaBand>
     </>

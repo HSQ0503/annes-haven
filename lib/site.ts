@@ -22,8 +22,6 @@ export type NavChild = {
   label: string;
   href: string;
   desc: string;
-  /** Show the item in menus but render it as non-clickable text (no link). */
-  disabled?: boolean;
 };
 export type NavItem = {
   label: string;
@@ -66,7 +64,6 @@ export const nav: NavItem[] = [
     key: "peace-center",
     children: [
       { label: "Peace Education Programs", href: "/peace-education", desc: "Community-focused peace education" },
-      { label: "Event Space", href: "/use-the-space", desc: "Coming soon", disabled: true },
     ],
   },
   {

@@ -7,44 +7,6 @@ import { Photo } from "@/components/photo";
 import { getTestimonials } from "@/lib/content/db";
 import { getPage } from "@/lib/content/pages";
 
-const features: { icon: IconName; tone: string; label: [string, string] }[] = [
-  { icon: "users", tone: "", label: ["Community", "Events"] },
-  { icon: "sprout", tone: "gold", label: ["Peace", "Education"] },
-  { icon: "palette", tone: "blue", label: ["Current", "Programs"] },
-  { icon: "storefront", tone: "cyan", label: ["Women", "Entrepreneurs"] },
-];
-
-const missionIcons: { icon: IconName; label: string }[] = [
-  { icon: "shield", label: "Safe Spaces" },
-  { icon: "users", label: "Relationships" },
-  { icon: "gradCap", label: "Education" },
-  { icon: "sprout", label: "Personal Growth" },
-  { icon: "dove", label: "Peace" },
-];
-
-const heroSlides: HeroSlide[] = [
-  {
-    src: "/images/hero_images/hero-1.jpeg",
-    alt: "Inside Anne's Haven — a sunlit community room with burlap drapes, braided rugs, and handmade décor",
-  },
-  {
-    src: "/images/hero_images/hero-4.jpeg",
-    alt: "The main gathering room with a burlap canopy, children's table, and cozy floor cushions",
-  },
-  {
-    src: "/images/hero_images/hero-2.jpeg",
-    alt: "A serene meditation nook with a forest mural, plants, and soft natural light",
-  },
-  {
-    src: "/images/hero_images/hero-3.jpeg",
-    alt: "A reading corner framed by an autumn-woodland mural and comfortable chairs",
-  },
-  {
-    src: "/images/hero_images/hero-5-anne.png",
-    alt: "A vintage photograph of Anne, the namesake of Anne's Haven, smiling on a garden swing",
-  },
-];
-
 const testimonials = [
   {
     quote:
@@ -74,9 +36,27 @@ export default async function HomePage() {
     getPage("home"),
     getTestimonials(),
   ]);
+  const heroSlides: HeroSlide[] = [1, 2, 3, 4, 5].map((i) => ({
+    src: page[`slide_${i}_image`],
+    alt: page[`slide_${i}_alt`],
+  }));
   const quotes = dbTestimonials.length
     ? dbTestimonials.map((t) => ({ quote: t.quote, cite: t.author ?? "" }))
     : testimonials;
+  const features: { icon: IconName; tone: string; label: string }[] = [
+    { icon: "users", tone: "", label: page.feature_users },
+    { icon: "sprout", tone: "gold", label: page.feature_sprout },
+    { icon: "palette", tone: "blue", label: page.feature_palette },
+    { icon: "storefront", tone: "cyan", label: page.feature_storefront },
+  ];
+
+  const missionIcons: { icon: IconName; label: string }[] = [
+    { icon: "shield", label: page.mission_icon_1 },
+    { icon: "users", label: page.mission_icon_2 },
+    { icon: "gradCap", label: page.mission_icon_3 },
+    { icon: "sprout", label: page.mission_icon_4 },
+    { icon: "dove", label: page.mission_icon_5 },
+  ];
   return (
     <>
       {/* Hero */}
@@ -89,24 +69,20 @@ export default async function HomePage() {
             <p className="hero-tagline">{page.history_tagline}</p>
             <div className="features">
               {features.map((f) => (
-                <div className="feature" key={f.label.join(" ")}>
+                <div className="feature" key={f.icon}>
                   <span className={`ic ${f.tone}`.trim()}>
                     <Icon name={f.icon} />
                   </span>
-                  <span>
-                    {f.label[0]}
-                    <br />
-                    {f.label[1]}
-                  </span>
+                  <span style={{ whiteSpace: "pre-line" }}>{f.label}</span>
                 </div>
               ))}
             </div>
             <div className="hero-actions">
               <Button href="/programs" large>
-                See what&apos;s happening <Icon name="arrowRight" />
+                {page.programs_button} <Icon name="arrowRight" />
               </Button>
               <Button href="/get-involved" variant="outline" large>
-                Lend a hand
+                {page.volunteer_button}
               </Button>
             </div>
           </div>
@@ -125,8 +101,8 @@ export default async function HomePage() {
                 <Icon name="star" />
               </span>
               <span>
-                <b>Since 2016</b>
-                <span>Portage Park&apos;s hidden gem</span>
+                <b>{page.badge_title}</b>
+                <span>{page.badge_note}</span>
               </span>
             </div>
           </div>
@@ -138,14 +114,14 @@ export default async function HomePage() {
         <div className="container-wide in">
           <div style={{ maxWidth: "32ch" }}>
             <p className="eyebrow gold" style={{ color: "var(--color-gold)" }}>
-              What we&apos;re about
+              {page.mission_label}
             </p>
             <h3>{page.mission_heading}</h3>
             <p>{page.mission_body}</p>
           </div>
           <div className="mission-icons" style={{ marginLeft: "auto" }}>
             {missionIcons.map((m) => (
-              <div className="mi" key={m.label}>
+              <div className="mi" key={m.icon}>
                 <Icon name={m.icon} />
                 {m.label}
               </div>
@@ -158,30 +134,29 @@ export default async function HomePage() {
       <section className="section">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">Have a look around</p>
-            <h2>There&apos;s a place here for you</h2>
+            <p className="eyebrow center">{page.explore_label}</p>
+            <h2>{page.explore_heading}</h2>
             <p className="measure-center">
-              Want to host a class, drop in for an event, borrow the space, or
-              meet the friends who keep it running? Start wherever feels right.
+              {page.explore_intro}
             </p>
           </div>
           <div className="grid grid-4">
             <Link className="card" href="/use-the-space">
               <div className="snap-card">
                 <Photo
-                  src="/images/usespace.jpeg"
-                  alt="A cozy seating corner at Anne's Haven with plants and warm lamplight"
+                  src={page.space_image}
+                  alt={page.space_alt}
                   ratio="4/3"
                   sizes="(max-width: 620px) 100vw, 300px"
                 />
               </div>
               <div className="card-pad">
-                <h3 style={{ fontSize: "1.25rem" }}>Use the Space</h3>
+                <h3 style={{ fontSize: "1.25rem" }}>{page.space_title}</h3>
                 <p style={cardMuted}>
-                  A casual, home-like room for your class, gathering, or event.
+                  {page.space_body}
                 </p>
                 <span className="textlink">
-                  Borrow it <Icon name="arrowRight" />
+                  {page.space_link} <Icon name="arrowRight" />
                 </span>
               </div>
             </Link>
@@ -189,19 +164,19 @@ export default async function HomePage() {
             <Link className="card" href="/programs">
               <div className="snap-card">
                 <Photo
-                  src="/images/currentprogramsevents.jpeg"
-                  alt="Flyer for Women of Anne's virtual workshops and seminars"
+                  src={page.hub_image}
+                  alt={page.hub_alt}
                   ratio="4/3"
                   sizes="(max-width: 620px) 100vw, 300px"
                 />
               </div>
               <div className="card-pad">
-                <h3 style={{ fontSize: "1.25rem" }}>Anne's Health Hub</h3>
+                <h3 style={{ fontSize: "1.25rem" }}>{page.hub_title}</h3>
                 <p style={cardMuted}>
-                  Workshops, markets, support circles, and peace education.
+                  {page.hub_body}
                 </p>
                 <span className="textlink">
-                  See what&apos;s on <Icon name="arrowRight" />
+                  {page.hub_link} <Icon name="arrowRight" />
                 </span>
               </div>
             </Link>
@@ -209,29 +184,29 @@ export default async function HomePage() {
             <Link className="card" href="/use-the-space#amenities">
               <div className="snap-card">
                 <Photo
-                  src="/images/amenities.jpeg"
-                  alt="Kitchenette amenities including a popcorn popper and refreshments"
+                  src={page.amenities_image}
+                  alt={page.amenities_alt}
                   ratio="4/3"
                   sizes="(max-width: 620px) 100vw, 300px"
                 />
               </div>
               <div className="card-pad">
-                <h3 style={{ fontSize: "1.25rem" }}>Amenities</h3>
+                <h3 style={{ fontSize: "1.25rem" }}>{page.amenities_title}</h3>
                 <p style={cardMuted}>
-                  Comfy furniture, a kitchenette, screens, wi-fi, and more.
+                  {page.amenities_body}
                 </p>
                 <span className="textlink">
-                  What&apos;s included <Icon name="arrowRight" />
+                  {page.amenities_link} <Icon name="arrowRight" />
                 </span>
               </div>
             </Link>
 
             <article className="card">
-              <Link href="/videos" aria-label="Meet the Friends of Anne's">
+              <Link href="/videos" aria-label={page.friends_title}>
                 <div className="snap-card">
                   <Photo
-                    src="/images/meetthewomen.jpeg"
-                    alt="'Women of Anne's' artwork of four faces growing from a tree"
+                    src={page.friends_image}
+                    alt={page.friends_alt}
                     ratio="4/3"
                     sizes="(max-width: 620px) 100vw, 300px"
                   />
@@ -239,13 +214,13 @@ export default async function HomePage() {
               </Link>
               <div className="card-pad">
                 <h3 style={{ fontSize: "1.25rem" }}>
-                  <Link href="/videos">Meet the Friends of Anne&apos;s</Link>
+                  <Link href="/videos">{page.friends_title}</Link>
                 </h3>
                 <p style={cardMuted}>
-                  Hear from the people who make Anne&apos;s feel like home.
+                  {page.friends_body}
                 </p>
                 <Link className="textlink" href="/contact">
-                  Say hello <Icon name="arrowRight" />
+                  {page.friends_link} <Icon name="arrowRight" />
                 </Link>
               </div>
             </article>
@@ -264,28 +239,23 @@ export default async function HomePage() {
             <div className="media">
               <div className="snap tilt-l">
                 <Photo
-                  src="/images/living.png"
-                  alt="Warm living-room nook with handmade pillows and plants"
+                  src={page.story_image}
+                  alt={page.story_alt}
                   ratio="5/4"
                   position="center 40%"
                   sizes="(max-width: 1000px) 100vw, 560px"
                 />
-                <p className="cap">thrifted, mismatched, and loved</p>
+                <p className="cap">{page.story_caption}</p>
               </div>
             </div>
             <div>
-              <p className="eyebrow">How it started</p>
-              <h2>More than a space — a haven.</h2>
+              <p className="eyebrow">{page.story_label}</p>
+              <h2>{page.story_title}</h2>
               <p>
-                Anne&apos;s Haven opened in 2016, started by Janet in memory of
-                her mom, Anne McNicholas-Giangrasse. The idea was simple: a place
-                where women help women grow in the direction they want and need.
+                {page.story_intro}
               </p>
               <p>
-                We&apos;re a 501(c)(3) open to people of every background,
-                identity, and walk of life. Our heart is with women entrepreneurs
-                — especially in the healing arts — and with building a little
-                more peace, one gathering at a time.
+                {page.story_body}
               </p>
               <div
                 style={{
@@ -296,7 +266,7 @@ export default async function HomePage() {
                 }}
               >
                 <Button href="/about">
-                  Our story <Icon name="arrowRight" />
+                  {page.story_button} <Icon name="arrowRight" />
                 </Button>
               </div>
             </div>
@@ -308,8 +278,8 @@ export default async function HomePage() {
       <section className="section">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center gold">Kind words</p>
-            <h2>People say it feels like home</h2>
+            <p className="eyebrow center gold">{page.quotes_label}</p>
+            <h2>{page.quotes_title}</h2>
           </div>
           <div className="marquee testimonial-marquee">
             <div className="marquee-track">
@@ -331,16 +301,16 @@ export default async function HomePage() {
 
       {/* CTA */}
       <CtaBand
-        note="join us!"
+        note={page.cta_note}
         title={page.cta_title}
         text={page.cta_text}
         deco="dove"
       >
         <Button href="/support" variant="gold" large>
-          <Icon name="heart" /> Donate
+          <Icon name="heart" /> {page.cta_donate}
         </Button>
         <Button href="/contact" variant="ghost" large>
-          Say hello
+          {page.cta_contact}
         </Button>
       </CtaBand>
     </>

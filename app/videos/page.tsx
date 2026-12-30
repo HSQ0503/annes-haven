@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
-import { getVideos } from "@/lib/content/db";
+import { getSettings, getVideos } from "@/lib/content/db";
+import { getPage } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Videos",
   description:
     "Watch videos about Anne's Haven and hear from the women whose lives the center has touched.",
 };
-
-const youtube = "https://www.youtube.com/channel/UCjtbZydkIzWmLytsFxnfSGw";
 
 type Card = { youtubeId: string | null; title: string; blurb: string };
 
@@ -38,14 +37,18 @@ const FALLBACK_CARDS: Card[] = [
   { youtubeId: null, title: "A Decade In", blurb: "Our newest film, celebrating ten years of Anne's. Coming soon." },
 ];
 
-function Embed({ card, large = false }: { card: Card; large?: boolean }) {
+function Embed({ card, page, large = false }: {
+  card: Card;
+  page: Record<string, string>;
+  large?: boolean;
+}) {
   if (!card.youtubeId) {
     return (
       <div className={`video-embed soon${large ? " lg" : " flush"}`}>
         <div className="inner">
           <Icon name="play" />
-          <b>Coming soon</b>
-          <span>Check back shortly</span>
+          <b>{page.pending_title}</b>
+          <span>{page.pending_text}</span>
         </div>
       </div>
     );
@@ -65,7 +68,11 @@ function Embed({ card, large = false }: { card: Card; large?: boolean }) {
 }
 
 export default async function VideosPage() {
-  const rows = await getVideos();
+  const [rows, page, settings] = await Promise.all([
+    getVideos(),
+    getPage("videos"),
+    getSettings(),
+  ]);
   let featured: Card;
   let cards: Card[];
 
@@ -88,23 +95,20 @@ export default async function VideosPage() {
       <section className="page-hero bg-sage">
         <div className="container">
           <p className="crumbs">
-            <Link href="/">Home</Link> &nbsp;/&nbsp; Videos
+            <Link href="/">{page.home_label}</Link> &nbsp;/&nbsp; {page.crumb_label}
           </p>
-          <h1>Anne&apos;s Haven videos</h1>
-          <p className="lead">
-            Hear from the women whose lives Anne&apos;s Haven has touched, in
-            their own words.
-          </p>
+          <h1>{page.hero_heading}</h1>
+          <p className="lead">{page.hero_lead}</p>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <p className="eyebrow">Featured</p>
+            <p className="eyebrow">{page.featured_label}</p>
             <h2>{featured.title}</h2>
           </div>
-          <Embed card={featured} large />
+          <Embed page={page} card={featured} large />
           {featured.blurb && (
             <p className="lead" style={{ maxWidth: "70ch", marginTop: 28 }}>
               {featured.blurb}
@@ -116,16 +120,16 @@ export default async function VideosPage() {
       <section className="section bg-cream">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center gold">More to Watch</p>
-            <h2>From our channel</h2>
+            <p className="eyebrow center gold">{page.channel_label}</p>
+            <h2>{page.channel_heading}</h2>
           </div>
           <div className="video-grid">
             {cards.map((c, i) => (
               <article className="card" key={i}>
-                <Embed card={c} />
+                <Embed page={page} card={c} />
                 <div className="card-pad">
                   <span className="tag">
-                    <Icon name="play" /> Watch
+                    <Icon name="play" /> {page.watch_label}
                   </span>
                   <h3 style={{ fontSize: "1.15rem", marginTop: 12 }}>{c.title}</h3>
                   {c.blurb && (
@@ -138,8 +142,8 @@ export default async function VideosPage() {
             ))}
           </div>
           <div className="center" style={{ marginTop: 36 }}>
-            <a className="btn" href={youtube} target="_blank" rel="noopener noreferrer">
-              <Icon name="youtube" /> Visit our YouTube
+            <a className="btn" href={settings.youtube_url} target="_blank" rel="noopener noreferrer">
+              <Icon name="youtube" /> {page.channel_button}
             </a>
           </div>
         </div>

@@ -12,21 +12,6 @@ export const metadata: Metadata = {
     "Join Anne's Haven as a volunteer. Create safe spaces, build relationships, educate, and promote personal growth in support of women entrepreneurs and peace.",
 };
 
-const features: { icon: IconName; label: [string, string] }[] = [
-  { icon: "sparkles", label: ["Meaningful", "Impact"] },
-  { icon: "sprout", label: ["Learn &", "Grow"] },
-  { icon: "globe", label: ["Inclusive", "Community"] },
-  { icon: "dove", label: ["Building", "Peace"] },
-];
-
-const missionIcons: { icon: IconName; label: string }[] = [
-  { icon: "shield", label: "Safe Spaces" },
-  { icon: "users", label: "Relationships" },
-  { icon: "gradCap", label: "Education" },
-  { icon: "sprout", label: "Personal Growth" },
-  { icon: "dove", label: "Peace" },
-];
-
 type RoleCard = { icon: IconName; title: string; body: string; items: string[]; link: string };
 
 const ROLES_FALLBACK: Omit<RoleCard, "link">[] = [
@@ -68,13 +53,27 @@ export default async function GetInvolvedPage() {
         link: `#${roleAnchor(r.title)}`,
       }));
 
+  const features: { icon: IconName; label: string }[] = [
+    { icon: "sparkles", label: page.feature_sparkles },
+    { icon: "sprout", label: page.feature_sprout },
+    { icon: "globe", label: page.feature_globe },
+    { icon: "dove", label: page.feature_dove },
+  ];
+
+  const missionIcons: { icon: IconName; label: string }[] = [
+    { icon: "shield", label: page.mission_icon_1 },
+    { icon: "users", label: page.mission_icon_2 },
+    { icon: "gradCap", label: page.mission_icon_3 },
+    { icon: "sprout", label: page.mission_icon_4 },
+    { icon: "dove", label: page.mission_icon_5 },
+  ];
   return (
     <>
       {/* Hero */}
       <section className="hero">
         <div className="container-wide hero-grid">
           <div className="hero-copy">
-            <p className="kicker">Get Involved</p>
+            <p className="kicker">{page.hero_kicker}</p>
             <h1>{page.hero_heading}</h1>
             <p
               className="serif"
@@ -85,26 +84,21 @@ export default async function GetInvolvedPage() {
                 margin: ".15em 0 .7em",
               }}
             >
-              Create safe spaces. Build relationships. Educate. Promote personal
-              growth.
+              {page.hero_statement}
             </p>
             <p className="lead">{page.hero_lead}</p>
             <div className="hero-actions" style={{ margin: "28px 0 30px" }}>
               <Button href="#roles" large>
-                View Opportunities <Icon name="arrowRight" />
+                {page.opportunities_button} <Icon name="arrowRight" />
               </Button>
             </div>
             <div className="features">
               {features.map((f) => (
-                <div className="feature" key={f.label.join(" ")}>
+                <div className="feature" key={f.icon}>
                   <span className="ic">
                     <Icon name={f.icon} />
                   </span>
-                  <span>
-                    {f.label[0]}
-                    <br />
-                    {f.label[1]}
-                  </span>
+                  <span style={{ whiteSpace: "pre-line" }}>{f.label}</span>
                 </div>
               ))}
             </div>
@@ -113,8 +107,8 @@ export default async function GetInvolvedPage() {
           <div className="hero-media">
             <div className="frame">
               <Photo
-                src="/images/volunteer/image1.jpg"
-                alt="A framed collage of vintage family photographs at Anne's Haven"
+                src={page.hero_image}
+                alt={page.hero_alt}
                 ratio="5/4"
                 sizes="(max-width: 1000px) 100vw, 560px"
               />
@@ -127,8 +121,8 @@ export default async function GetInvolvedPage() {
                 <Icon name="heart" />
               </span>
               <span>
-                <b>Stronger together</b>
-                <span>Empowered women empower women</span>
+                <b>{page.badge_heading}</b>
+                <span>{page.badge_text}</span>
               </span>
             </div>
           </div>
@@ -140,18 +134,16 @@ export default async function GetInvolvedPage() {
         <div className="container-wide in">
           <div style={{ maxWidth: "32ch" }}>
             <p className="eyebrow gold" style={{ color: "var(--color-gold)" }}>
-              Our Mission
+              {page.mission_label}
             </p>
-            <h3>Why your time matters</h3>
+            <h3>{page.mission_heading}</h3>
             <p>
-              Our mission is to create safe spaces, build relationships, educate,
-              and promote personal growth, with a focus on supporting women
-              entrepreneurs and building peace.
+              {page.mission_body}
             </p>
           </div>
           <div className="mission-icons" style={{ marginLeft: "auto" }}>
             {missionIcons.map((m) => (
-              <div className="mi" key={m.label}>
+              <div className="mi" key={m.icon}>
                 <Icon name={m.icon} />
                 {m.label}
               </div>
@@ -164,11 +156,10 @@ export default async function GetInvolvedPage() {
       <section className="section" id="roles">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">Volunteer Roles</p>
-            <h2>Find the role that fits you</h2>
+            <p className="eyebrow center">{page.roles_label}</p>
+            <h2>{page.roles_heading}</h2>
             <p className="measure-center">
-              We welcome teachers, organizers, helpers, and ALL whose gifts align
-              with our mission. Here are a few ways to plug in.
+              {page.roles_intro}
             </p>
           </div>
           <div className="grid grid-3">
@@ -197,7 +188,7 @@ export default async function GetInvolvedPage() {
                     ? { target: "_blank", rel: "noopener noreferrer" }
                     : {})}
                 >
-                  Learn More <Icon name="arrowRight" />
+                  {page.roles_link} <Icon name="arrowRight" />
                 </a>
               </article>
             ))}
@@ -215,17 +206,16 @@ export default async function GetInvolvedPage() {
               <span className="chip blue">
                 <Icon name="heart" />
               </span>
-              <h3 style={{ fontSize: "1.3rem" }}>Something else?</h3>
+              <h3 style={{ fontSize: "1.3rem" }}>{page.other_heading}</h3>
               <p style={{ color: "var(--color-muted)", fontSize: ".98rem" }}>
-                Have a gift to share that isn&apos;t listed here? We&apos;d love
-                to hear it. Tell us how you&apos;d like to help.
+                {page.other_body}
               </p>
               <Button
                 href="/contact"
                 variant="outline"
                 className="mt-[18px] self-start"
               >
-                Reach out
+                {page.other_button}
               </Button>
             </article>
           </div>
@@ -239,10 +229,10 @@ export default async function GetInvolvedPage() {
         sectionClassName="section-sm bg-cream"
       >
         <Button href={applyHref} variant="gold" large>
-          Apply Now
+          {page.cta_apply}
         </Button>
         <Button href="/contact" variant="ghost" large>
-          Contact Us
+          {page.cta_contact}
         </Button>
       </CtaBand>
     </>

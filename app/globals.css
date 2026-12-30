@@ -747,25 +747,6 @@ strong {
   background: var(--color-green-50);
   color: var(--color-green-700);
 }
-/* Visible-but-not-clickable menu item (e.g. a page that is "coming soon"). */
-.dropdown .nav-disabled {
-  display: flex;
-  flex-direction: column;
-  padding: 9px 12px;
-  border-radius: 9px;
-  color: var(--color-muted);
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: default;
-  opacity: 0.65;
-}
-.dropdown .nav-disabled small {
-  display: block;
-  font-weight: 500;
-  color: var(--color-muted);
-  font-size: 0.8rem;
-  margin-top: 1px;
-}
 .nav-cta {
   display: flex;
   align-items: center;
@@ -839,19 +820,6 @@ strong {
 .mobile-nav .sub a:hover {
   color: var(--color-green-700);
   border-color: var(--color-green-500);
-}
-.mobile-nav .sub .nav-disabled {
-  display: block;
-  padding: 9px 0 9px 14px;
-  color: var(--color-muted);
-  font-weight: 600;
-  border-left: 2px solid var(--color-line);
-  cursor: default;
-  opacity: 0.65;
-}
-.mobile-nav .sub .nav-disabled small {
-  font-weight: 500;
-  font-size: 0.85rem;
 }
 .mobile-nav > a.solo {
   display: block;
@@ -1159,6 +1127,10 @@ body.nav-locked {
 .peace-about-inner .peace-about-contact {
   color: var(--color-green-900);
   margin-bottom: 0;
+}
+.peace-about-contact + .peace-about-contact {
+  margin-top: 1em;
+  scroll-margin-top: 8rem;
 }
 .peace-about-contact a {
   color: var(--color-green-700);
@@ -2973,6 +2945,8 @@ a.funder-pill:hover {
   :root {
     --nav-h: 74px;
   }
+}
+@media (max-width: 1199px) {
   .nav-links,
   .nav-cta .btn {
     display: none;
@@ -2983,6 +2957,8 @@ a.funder-pill:hover {
   .nav-toggle {
     display: block;
   }
+}
+@media (max-width: 1000px) {
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -3050,6 +3026,19 @@ a.funder-pill:hover {
 @media (max-width: 560px) {
   h1 {
     font-size: clamp(2.15rem, 8.5vw, 2.8rem);
+  }
+  .nav {
+    gap: 8px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand img {
+    width: 46px;
+    height: 46px;
+  }
+  .brand .bt {
+    font-size: clamp(1.12rem, 5.3vw, 1.5rem);
   }
   .nav-cta .btn.donate-m {
     display: none;
@@ -3223,4 +3212,13 @@ a.funder-pill:hover {
   .marquee-track > * {
     margin-bottom: 14px;
   }
+}
+
+.page-editor-group > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-green-900);
+}
+.page-editor-group[open] > summary {
+  margin-bottom: 1rem;
 }

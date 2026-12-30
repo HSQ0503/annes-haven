@@ -24,7 +24,7 @@ export default async function ContactPage() {
       <section className="page-hero bg-sage">
         <div className="container">
           <p className="crumbs">
-            <Link href="/">Home</Link> &nbsp;/&nbsp; Contact Us
+            <Link href="/">{page.home_label}</Link> &nbsp;/&nbsp; {page.crumb_label}
           </p>
           <h1>{page.hero_heading}</h1>
           <p className="lead">{page.hero_lead}</p>
@@ -37,19 +37,19 @@ export default async function ContactPage() {
             {/* Info */}
             <div>
               <div className="info-card">
-                <p className="eyebrow">Reach Us</p>
+                <p className="eyebrow">{page.reach_label}</p>
                 <h2 style={{ fontSize: "1.7rem" }}>
-                  There&apos;s plenty of free street parking!
+                  {page.parking}
                 </h2>
                 <div className="info-row">
                   <span className="chip">
                     <Icon name="phone" />
                   </span>
                   <div>
-                    <b>Call us</b>
+                    <b>{page.call_label}</b>
                     <span>
-                      Office: <a href={phoneHref}>{s.phone}</a>
-                      &nbsp;·&nbsp; Cell: <a href={cellHref}>{s.cell}</a>
+                      {page.office_label} <a href={phoneHref}>{s.phone}</a>
+                      &nbsp;·&nbsp; {page.cell_label} <a href={cellHref}>{s.cell}</a>
                     </span>
                   </div>
                 </div>
@@ -58,7 +58,7 @@ export default async function ContactPage() {
                     <Icon name="mail" />
                   </span>
                   <div>
-                    <b>Email</b>
+                    <b>{page.email_label}</b>
                     <a href={`mailto:${s.email}`}>{s.email}</a>
                   </div>
                 </div>
@@ -67,7 +67,7 @@ export default async function ContactPage() {
                     <Icon name="mapPin" />
                   </span>
                   <div>
-                    <b>Visit</b>
+                    <b>{page.visit_label}</b>
                     <span>
                       {s.address_street}, {s.address_city}
                     </span>
@@ -75,7 +75,7 @@ export default async function ContactPage() {
                 </div>
                 <div className="map">
                   <ImagePlaceholder
-                    caption="Map of 5629 W Irving Park Rd"
+                    caption={page.map_caption}
                     icon="mapPin"
                   />
                 </div>

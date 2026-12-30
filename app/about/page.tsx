@@ -16,25 +16,25 @@ const values = [
   {
     chip: "",
     icon: "handshake",
-    title: "Connection",
+    titleField: "connection_title",
     bodyField: "connection_body",
   },
   {
     chip: "gold",
     icon: "hands",
-    title: "Collaboration",
+    titleField: "collaboration_title",
     bodyField: "collaboration_body",
   },
   {
     chip: "blue",
     icon: "sparkles",
-    title: "Empowerment",
+    titleField: "empowerment_title",
     bodyField: "empowerment_body",
   },
   {
     chip: "",
     icon: "sun",
-    title: "Resurrection",
+    titleField: "resurrection_title",
     bodyField: "resurrection_body",
   },
 ] as const;
@@ -48,7 +48,7 @@ export default async function AboutPage() {
       <section className="page-hero bg-sage">
         <div className="container">
           <p className="crumbs">
-            <Link href="/">Home</Link> &nbsp;/&nbsp; About Us
+            <Link href="/">{page.home_label}</Link> &nbsp;/&nbsp; {page.crumb_label}
           </p>
           <h1>{page.hero_heading}</h1>
           <p className="lead">{page.hero_lead}</p>
@@ -60,30 +60,30 @@ export default async function AboutPage() {
         <div className="container">
           <div className="split">
             <div>
-              <p className="eyebrow">Our Mission</p>
-              <h2>Safe spaces, built on relationships</h2>
+              <p className="eyebrow">{page.mission_label}</p>
+              <h2>{page.mission_title}</h2>
               <p>{page.mission_body_1}</p>
               <p>{page.mission_body_2}</p>
               <div className="grid grid-2" style={{ marginTop: 26, gap: 12 }}>
                 <div className="tag" style={left}>
-                  <Icon name="shield" /> Create safe spaces
+                  <Icon name="shield" /> {page.mission_tag_1}
                 </div>
                 <div className="tag gold" style={left}>
-                  <Icon name="users" /> Build relationships
+                  <Icon name="users" /> {page.mission_tag_2}
                 </div>
                 <div className="tag blue" style={left}>
-                  <Icon name="gradCap" /> Educate
+                  <Icon name="gradCap" /> {page.mission_tag_3}
                 </div>
                 <div className="tag" style={left}>
-                  <Icon name="sprout" /> Promote personal growth
+                  <Icon name="sprout" /> {page.mission_tag_4}
                 </div>
               </div>
             </div>
             <div className="media">
               <div className="frame bordered">
                 <Photo
-                  src="/images/dovephoto.webp"
-                  alt="A white dove carrying an olive branch against a golden sunset"
+                  src={page.mission_image}
+                  alt={page.mission_alt}
                   ratio="1/1"
                   sizes="(max-width: 1000px) 100vw, 560px"
                 />
@@ -97,16 +97,16 @@ export default async function AboutPage() {
       <section className="section bg-blue">
         <div className="container">
           <div className="section-head center">
-            <p className="eyebrow center">Our Values</p>
-            <h2>What we hold close</h2>
+            <p className="eyebrow center">{page.values_label}</p>
+            <h2>{page.values_title}</h2>
           </div>
           <div className="grid grid-4">
             {values.map((v) => (
-              <div className="card card-pad" key={v.title}>
+              <div className="card card-pad" key={v.titleField}>
                 <span className={`chip ${v.chip}`.trim()}>
                   <Icon name={v.icon} />
                 </span>
-                <h3 style={{ fontSize: "1.25rem" }}>{v.title}</h3>
+                <h3 style={{ fontSize: "1.25rem" }}>{page[v.titleField]}</h3>
                 <p style={{ color: "var(--color-muted)", fontSize: ".96rem", margin: 0 }}>
                   {page[v.bodyField]}
                 </p>
@@ -123,27 +123,27 @@ export default async function AboutPage() {
             <div className="media">
               <div className="frame bordered">
                 <Photo
-                  src="/images/entrepreneurship-peace.jpeg"
-                  alt="People gathered around tables for a workshop in the warm, plant-filled room"
+                  src={page.work_image}
+                  alt={page.work_alt}
                   ratio="4/3"
                   sizes="(max-width: 1000px) 100vw, 560px"
                 />
               </div>
             </div>
             <div>
-              <p className="eyebrow">What We Do</p>
+              <p className="eyebrow">{page.work_label}</p>
               <h2>{page.work_heading}</h2>
               <p>{page.aspiring_body}</p>
               <p>{page.peace_programs_body}</p>
               <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 22 }}>
                 <Button href="/women-entrepreneurs">
-                  Women Entrepreneurs <Icon name="arrowRight" />
+                  {page.entrepreneurs_link} <Icon name="arrowRight" />
                 </Button>
                 <Button href="/peace-education" variant="outline">
-                  Peace Education
+                  {page.peace_link}
                 </Button>
                 <Button href="/workshops" variant="outline">
-                  Workshops, Classes, and Programs
+                  {page.workshops_link}
                 </Button>
               </div>
             </div>
@@ -156,28 +156,19 @@ export default async function AboutPage() {
         <div className="container">
           <div className="split">
             <div>
-              <p className="eyebrow gold">In Loving Memory</p>
-              <h2>About Anne</h2>
+              <p className="eyebrow gold">{page.anne_label}</p>
+              <h2>{page.anne_heading}</h2>
               <p>
-                Anne McNicholas-Giangrasse was so inspiring that Anne&apos;s
-                Haven was founded in her name and memory by her daughter Janet.
+                {page.anne_1}
               </p>
               <p>
-                Born on March 14th, 1926, Anne was strong, independent,
-                intelligent, clever, creative, and a most devoted and loving
-                mother. She was an eternal source of inspiration for what women
-                should expect from life, as well as from themselves.
+                {page.anne_2}
               </p>
               <p>
-                Anne&apos;s Haven is a tribute to Anne&apos;s life and the legacy
-                of what she envisioned, a life without barriers for women, where
-                each individual can thrive in peaceful and just communities.
-                Anne&apos;s passion for peace was inherent, given her Irish
-                heritage.
+                {page.anne_3}
               </p>
               <p className="tag gold" style={{ marginTop: 8 }}>
-                <Icon name="star" /> Received the &lsquo;Unsung Heroine
-                Award&rsquo; posthumously in 2019
+                <Icon name="star" /> {page.award}
               </p>
             </div>
             <div className="media">
@@ -186,8 +177,8 @@ export default async function AboutPage() {
                 style={{ maxWidth: 420, marginInline: "auto" }}
               >
                 <Photo
-                  src="/images/anne.png"
-                  alt="Anne McNicholas-Giangrasse, founder's mother and namesake"
+                  src={page.anne_image}
+                  alt={page.anne_alt}
                   ratio="1/1"
                   sizes="(max-width: 1000px) 100vw, 420px"
                 />
@@ -203,10 +194,10 @@ export default async function AboutPage() {
         deco="dove"
       >
         <Button href="/support" variant="gold" large>
-          <Icon name="heart" /> Support Anne&apos;s
+          <Icon name="heart" /> {page.support_button}
         </Button>
         <Button href="/get-involved" variant="ghost" large>
-          Volunteer
+          {page.volunteer_button}
         </Button>
       </CtaBand>
     </>

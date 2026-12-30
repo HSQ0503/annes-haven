@@ -1,3 +1,4 @@
+import { getPage } from "@/lib/content/pages";
 import type { Metadata } from "next";
 
 // Event Space is temporarily unpublished. The editable copy for this page
@@ -9,14 +10,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function UseTheSpacePage() {
+export default async function UseTheSpacePage() {
+  const page = await getPage("use-the-space");
   return (
     <section className="section">
       <div className="container" style={{ textAlign: "center", maxWidth: 720 }}>
-        <p className="kicker">Anne&apos;s Community Peace Center</p>
-        <h1>Event Space</h1>
+        <p className="kicker">{page.notice_label}</p>
+        <h1>{page.notice_title}</h1>
         <p className="lead" style={{ marginInline: "auto" }}>
-          Coming soon. Please check back later.
+          {page.notice_body}
         </p>
       </div>
     </section>

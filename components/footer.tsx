@@ -2,11 +2,12 @@ import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { Icon, type IconName } from "@/components/icon";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { getPage } from "@/lib/content/pages";
 import { footerLinks } from "@/lib/site";
 import { getSettings } from "@/lib/content/db";
 
 export async function Footer() {
-  const s = await getSettings();
+  const [s, copy] = await Promise.all([getSettings(), getPage("shared")]);
   const phoneHref = `tel:${s.phone.replace(/[^\d]/g, "")}`;
   const socials: { label: string; icon: IconName; href: string }[] = [
     { label: "Instagram", icon: "instagram", href: s.instagram_url },
@@ -20,11 +21,8 @@ export async function Footer() {
       <div className="plank-rail wood" aria-hidden="true" />
       <div className="container-wide footer-main">
         <div className="footer-brand">
-          <Brand />
-          <p>
-            A little house in Portage Park where women help women grow, created
-            to serve women in 2016 and inspired to build peace since 2026.
-          </p>
+          <Brand logo={copy.logo} tagline={copy.tagline} />
+          <p>{copy.about}</p>
           <div className="socials">
             {socials.map((s) => (
               <a
@@ -41,29 +39,29 @@ export async function Footer() {
         </div>
 
         <div>
-          <h4>Explore</h4>
+          <h4>{copy.explore}</h4>
           <ul className="footer-links">
             {footerLinks.explore.map((l) => (
               <li key={l.href}>
-                <Link href={l.href}>{l.label}</Link>
+                <Link href={l.href}>{copy["explore" + l.href]}</Link>
               </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h4>Connect</h4>
+          <h4>{copy.connect}</h4>
           <ul className="footer-links">
             {footerLinks.connect.map((l) => (
               <li key={l.href}>
-                <Link href={l.href}>{l.label}</Link>
+                <Link href={l.href}>{copy["connect" + l.href]}</Link>
               </li>
             ))}
           </ul>
         </div>
 
         <div className="footer-reach">
-          <h4>Reach Us</h4>
+          <h4>{copy.reach}</h4>
           <div className="foot-contact">
             <div className="row">
               <Icon name="mapPin" />
@@ -82,15 +80,14 @@ export async function Footer() {
               <a href={`mailto:${s.email}`}>{s.email}</a>
             </div>
           </div>
-          <NewsletterForm />
+          <NewsletterForm prompt={copy.newsletter} />
         </div>
       </div>
 
       <div className="footer-bottom">
         <div className="container-wide in">
           <span>
-            © {s.footer_year}{" "}Anne&apos;s Haven, a 501(c)(3) nonprofit. Made
-            with care in Chicago.
+            © {s.footer_year}{" "}{copy.credit}
           </span>
           <span className="tag-line">{s.footer_tagline}</span>
         </div>

@@ -4,6 +4,7 @@ import { Button } from "@/components/button";
 import { CtaBand } from "@/components/cta-band";
 import { HeroCarousel, type HeroSlide } from "@/components/hero-carousel";
 import { Icon } from "@/components/icon";
+import { getPage } from "@/lib/content/pages";
 
 export const metadata: Metadata = {
   title: "Anne's Haven's Health Hub",
@@ -11,49 +12,24 @@ export const metadata: Metadata = {
     "Anne's Haven's Health Hub is located down the road at 6417 West Irving Park Rd. — private soundproof rooms, storage, and rental space for women in the holistic and healing arts, plus networking and bartering events.",
 };
 
-const aboutSlides: HeroSlide[] = [
-  {
-    src: "/images/Programs/about/20260908/01-health-hub-facebook-post.jpg",
-    alt: "Flyer for Anne's Health Hub at 6417 West Irving Park Road, Chicago — welcome to our health hub for women in the holistic healing arts",
-  },
-  {
-    src: "/images/Programs/about/20260908/02-women-healers-fb.jpg",
-    alt: "Flyer calling out to Women Healers at Anne's Haven — contact Mary.MJCWellness@gmail.com",
-  },
-  {
-    src: "/images/Programs/about/20260908/03-women-entrepreneurs-forever.jpg",
-    alt: "Flyer for All Women Networking/Bartering Collective at Anne's Haven for women entrepreneurs",
-  },
-  {
-    src: "/images/Programs/about/20260908/04-strategic-entrepreneurship-peace-payoff.jpg",
-    alt: "Strategic Entrepreneurship: The Peace Payoff in Business workshop flyer — Anne's Haven and Horizon Peace",
-    // Keep title + teal mid callout readable/centered in the 4/3 frame.
-    position: "center 42%",
-  },
-  {
-    src: "/images/Programs/about/20260908/05-space-available-fb.jpg",
-    alt: "Space Available flyer for Anne's Haven — pop-ups, workshops, seminars, and retreats",
-    // Nudge slightly downward without clipping footer contact.
-    position: "center 60%",
-  },
-];
-
 export default async function ProgramsPage() {
+  const page = await getPage("programs");
+  const aboutSlides: HeroSlide[] = [
+    { src: page.slide_1, alt: page.slide_1_alt },
+    { src: page.slide_2, alt: page.slide_2_alt },
+    { src: page.slide_3, alt: page.slide_3_alt },
+    { src: page.slide_4, alt: page.slide_4_alt, position: "center 42%" },
+    { src: page.slide_5, alt: page.slide_5_alt, position: "center 60%" },
+  ];
   return (
     <>
       <section className="page-hero bg-sage">
         <div className="container">
           <p className="crumbs">
-            <Link href="/">Home</Link> &nbsp;/&nbsp; Anne&apos;s Haven&apos;s
-            Health Hub
+            <Link href="/">{page.home_label}</Link> &nbsp;/&nbsp; {page.hero_heading}
           </p>
-          <h1>Anne&apos;s Haven&apos;s Health Hub</h1>
-          <p className="lead">
-            Anne&apos;s Haven&apos;s Health Hub is located down the road at 6417
-            West Irving Park Rd. We have private, soundproof rooms, a large
-            waiting room and storage available for women in the holistic and
-            healing arts who are looking for space for their practice.
-          </p>
+          <h1>{page.hero_heading}</h1>
+          <p className="lead">{page.hero_lead}</p>
           <div
             style={{
               display: "flex",
@@ -64,10 +40,10 @@ export default async function ProgramsPage() {
             }}
           >
             <Button href="/peace-education">
-              Peace Education <Icon name="arrowRight" />
+              {page.peace_button} <Icon name="arrowRight" />
             </Button>
             <Button href="/workshops" variant="outline">
-              Workshops, Classes, and Programs
+              {page.workshops_button}
             </Button>
           </div>
         </div>
@@ -92,32 +68,15 @@ export default async function ProgramsPage() {
               </div>
             </div>
             <div>
-              <p className="eyebrow">About Our Health Hub</p>
-              <h2>Anne&apos;s Haven&apos;s Health Hub</h2>
-              <p>
-                Anne&apos;s Haven&apos;s Health Hub is located down the road at
-                6417 West Irving Park Rd.
-              </p>
-              <p>
-                We have private, soundproof rooms, a large waiting room and
-                storage available for women in the holistic and healing arts who
-                are looking for space for their practice.
-              </p>
-              <p>
-                As we are a nonprofit with supporting women entrepreneurs built
-                into our mission, rates are affordable and we look to work
-                together to build each up throughout our journey.
-              </p>
-              <p>
-                Along with the individual rooms there will be the larger space
-                available to rent for classes or larger events.
-              </p>
-              <p>
-                Join our all women networking/bartering events and start to find
-                sisterhood on your road to success!
-              </p>
+              <p className="eyebrow">{page.about_label}</p>
+              <h2>{page.about_heading}</h2>
+              <p>{page.about_body_1}</p>
+              <p>{page.about_body_2}</p>
+              <p>{page.about_body_3}</p>
+              <p>{page.about_body_4}</p>
+              <p>{page.about_body_5}</p>
               <Button href="/contact" className="mt-[14px]">
-                Get in touch <Icon name="arrowRight" />
+                {page.contact_button} <Icon name="arrowRight" />
               </Button>
             </div>
           </div>
@@ -125,15 +84,15 @@ export default async function ProgramsPage() {
       </section>
 
       <CtaBand
-        title="Have an Idea for a Program that aligns with our mission?"
-        text="Whether you want to host, attend, or collaborate, let's make it happen at Anne's."
+        title={page.cta_title}
+        text={page.cta_text}
         deco="calendar"
       >
         <Button href="/contact" variant="gold" large>
-          Propose an Idea
+          {page.cta_contact}
         </Button>
         <Button href="/use-the-space" variant="ghost" large>
-          Use the Space
+          {page.cta_space}
         </Button>
       </CtaBand>
     </>

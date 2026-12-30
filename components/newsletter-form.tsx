@@ -6,7 +6,7 @@ import { subscribeNewsletter, type FormState } from "@/app/actions/email";
 
 const INITIAL: FormState = { ok: false, message: "" };
 
-export function NewsletterForm() {
+export function NewsletterForm({ prompt }: { prompt: string }) {
   const [state, action, pending] = useActionState(subscribeNewsletter, INITIAL);
 
   if (state.ok) {
@@ -23,7 +23,7 @@ export function NewsletterForm() {
         type="email"
         name="email"
         required
-        placeholder="Join our newsletter"
+        placeholder={prompt}
         aria-label="Email"
       />
       <button aria-label="Subscribe" disabled={pending}>
